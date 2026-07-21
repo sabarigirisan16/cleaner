@@ -1,0 +1,10 @@
+services:
+  web:
+    build: .
+    container_name: pdf-cleaner-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./static/uploads:/app/static/uploads
+      - ./static/output:/app/static/output
+    restart: unless-stopped

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.git
+.gitignore
+.gemini
+static/uploads/*
+static/output/*
+scratch/
+test_output.pdf

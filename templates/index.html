@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cleaner</title>
+    <!-- Google Fonts: Outfit & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo">
+                <img src="/static/lnt_logo.svg" alt="L&T Logo" class="logo-img">
+                <span class="logo-text">L&T Technology Services</span>
+            </div>
+
+            <span class="logo-highlight">Aerospace and Rail <span class="logo-highlight">BU</span></span>
+
+        </header>
+
+        <!-- Main Layout Grid -->
+        <main class="main-grid">
+            <!-- Left Panel: Configurations and File Upload -->
+            <section class="panel panel-left card">
+                <h2 class="panel-title"><i class="fa-solid fa-sliders icon-title"></i> Settings</h2>
+
+                <form id="redact-form" onsubmit="event.preventDefault();">
+                    <!-- File Upload Box -->
+                    <div class="form-group">
+                        <label class="form-label">Upload PDF Document</label>
+                        <div id="drop-zone" class="drop-zone">
+                            <input type="file" id="file-input" name="file" accept=".pdf" class="file-input">
+                            <div class="drop-zone-content">
+                                <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+                                <p class="upload-text">Drag &amp; drop PDF here or <span
+                                        class="browse-link">browse</span></p>
+                                <p class="upload-hint">Max file size: 32MB</p>
+                            </div>
+                            <div id="file-info" class="file-info hidden">
+                                <i class="fa-solid fa-file-pdf pdf-file-icon"></i>
+                                <span id="file-name" class="file-name">filename.pdf</span>
+                                <span id="file-size" class="file-size">(0.0 MB)</span>
+                                <button type="button" id="remove-file" class="remove-file-btn" title="Remove file">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keyword Input -->
+                    <div class="form-group">
+                        <label for="keyword-input" class="form-label"> Keyword / Phrases</label>
+                        <div class="input-with-icon">
+                            <i class="fa-solid fa-key input-icon"></i>
+                            <input type="text" id="keyword-input" name="keyword"
+                                placeholder="Enter keyword (e.g. SECRET, LOGO...)" required>
+                        </div>
+                    </div>
+
+                    <!-- Toggle Options -->
+                    <div class="options-group">
+                        <label class="toggle-container">
+                            <input type="checkbox" id="case-sensitive-input" name="case_sensitive">
+                            <span class="checkmark"></span>
+                            <span class="toggle-label">Case Sensitive Search</span>
+                        </label>
+
+                        <label class="toggle-container">
+                            <input type="checkbox" id="ocr-images-input" name="ocr_images" checked>
+                            <span class="checkmark"></span>
+                            <span class="toggle-label">Hide Text in Images &amp; Logos (OCR)</span>
+                        </label>
+                    </div>
+
+                    <!-- Redaction Color Selector -->
+                    <div class="form-group">
+                        <label class="form-label">Fill Color</label>
+                        <div class="color-selector">
+                            <label class="color-pill active" data-color="#ffffff">
+                                <span class="color-dot white"></span>
+                                <span class="color-name">White Paint</span>
+                            </label>
+                            <label class="color-pill" data-color="#000000">
+                                <span class="color-dot black"></span>
+                                <span class="color-name">Black Out</span>
+                            </label>
+                            <input type="hidden" id="color-input" name="color" value="#ffffff">
+                        </div>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button type="submit" id="submit-btn" class="submit-btn disabled" disabled>
+                        <span id="btn-text">Start Cleaning</span>
+                        <i class="fa-solid fa-wand-magic-sparkles btn-icon"></i>
+                        <span class="btn-glow"></span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Panel: Processing Logs & Result Display -->
+            <section class="panel panel-right card flex-col">
+                <h2 class="panel-title"><i class="fa-solid fa-chart-line icon-title"></i> Live Engine Console</h2>
+
+                <div class="console-body flex-grow">
+                    <!-- Idle State -->
+                    <div id="state-idle" class="state-container">
+                        <div class="idle-illustration">
+                            <i class="fa-solid fa-terminal console-logo-icon"></i>
+                        </div>
+                        <h3>Awaiting Input</h3>
+                        <p>Fill in the settings and click <strong> Start Cleaning</strong> to start the clean cycle.</p>
+                    </div>
+
+                    <!-- Running/Progress State -->
+                    <div id="state-running" class="state-container hidden">
+                        <div class="loader-container">
+                            <div class="neon-spinner"></div>
+                            <div class="pulse-icon"><i class="fa-solid fa-gear"></i></div>
+                        </div>
+                        <h3>Analyzing Document</h3>
+                        <p class="current-step-label">Initializing PDF redaction sequence...</p>
+
+                        <div class="progress-bar-container">
+                            <div id="progress-bar-fill" class="progress-bar-fill" style="width: 15%"></div>
+                        </div>
+
+                        <div id="console-logs" class="console-logs">
+                            <!-- Real-time logs added by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Success State -->
+                    <div id="state-success" class="state-container hidden">
+                        <div class="success-header">
+                            <div class="success-badge">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+                            <h3>Clean Cycle Completed</h3>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-native">-</span>
+                                <span class="stat-label">Text Matches</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-images">-</span>
+                                <span class="stat-label">Images Scanned</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-image-matches">-</span>
+                                <span class="stat-label">Image Redactions</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-value" id="stat-time">-</span>
+                                <span class="stat-label">Time Elapsed</span>
+                            </div>
+                        </div>
+
+                        <!-- Actions and Download -->
+                        <div class="success-actions">
+                            <a id="download-btn" href="#" class="download-btn" download>
+                                <i class="fa-solid fa-file-arrow-down"></i> Download Processed PDF
+                            </a>
+                            <button id="reset-btn" class="reset-btn">
+                                <i class="fa-solid fa-rotate-left"></i> Clean Another PDF
+                            </button>
+                        </div>
+
+                        <!-- PDF Preview Container -->
+                        <div class="preview-container">
+                            <div class="preview-header">
+                                <span class="preview-title"><i class="fa-solid fa-eye"></i> Cleaned Preview</span>
+                            </div>
+                            <iframe id="pdf-preview" src="" frameborder="0"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>&copy; 2026 L&T Technology Services. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="/static/js/main.js"></script>
+</body>
+
+</html>
